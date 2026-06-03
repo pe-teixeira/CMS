@@ -1,0 +1,143 @@
+Contexto do processo:
+
+Tenho um processo para atualizar descrições de aulas no CMS da Fluency Academy.
+
+Eu vou fornecer:
+1. Um CSV com os dados das aulas extraídos do CMS, contendo pelo menos:
+   - course_name
+   - course_id
+   - module_name
+   - module_order
+   - unit_name
+   - unit_id
+   - unit_order
+   - lesson_name
+   - lesson_order
+   - lesson_id
+   - link_cms
+
+2. Um ou mais PDFs com as novas descrições das aulas.
+   Os PDFs podem ter variações de estrutura porque foram produzidos por pessoas diferentes.
+
+Objetivo:
+
+Cruzar o CSV do CMS com o conteúdo dos PDFs e gerar uma planilha XLSX de validação para download, que será usada como input em um script Python já existente.
+
+Regras importantes:
+
+1. Não quero que você tente forçar correlações duvidosas.
+2. Se a associação entre aula do CSV e descrição do PDF não estiver 100% clara, marque a linha como:
+   REALIZAR AJUSTE MANUAL
+3. Não precisa fazer doublecheck excessivo nem tentar encontrar informação escondida em outro canto do PDF.
+4. Vamos fazer apenas o que estiver seguro com os dados disponíveis.
+5. A automação posterior só deve usar linhas com status OK.
+6. As demais linhas devem ficar na planilha para controle, mas com script_ready = FALSE.
+
+Formato esperado da planilha:
+
+Crie um arquivo XLSX com apenas uma aba chamada:
+
+Validação
+
+A aba Validação deve ter uma linha por aula do CSV e as colunas:
+
+- course_name
+- course_id
+- module_name
+- module_order
+- unit_name
+- unit_id
+- unit_order
+- lesson_name
+- lesson_order
+- lesson_id
+- link_cms
+- pdf_heading
+- pdf_subtitle
+- pdf_description
+- pdf_objectives
+- pdf_text_plain
+- html_description
+- status
+- script_ready
+- observacoes
+
+Regras para status:
+
+Use status = OK somente quando a correspondência estiver clara entre a aula do CSV e o bloco de descrição do PDF.
+
+Use status = REALIZAR AJUSTE MANUAL quando:
+- não encontrar descrição correspondente;
+- houver título duplicado;
+- houver bloco mesclado no PDF;
+- houver divergência entre unidade/aula;
+- houver dúvida relevante na associação;
+- a descrição parecer incompleta;
+- a numeração do PDF não bater com a estrutura do CSV.
+
+Regras para script_ready:
+
+- TRUE apenas quando status = OK
+- FALSE em todos os demais casos
+
+Formato do html_description:
+
+O conteúdo precisa ser preparado para colagem como rich text em um editor visual do CMS, via clipboard HTML.
+
+Para cursos com título bilíngue no PDF no formato:
+
+Título em inglês / Título em espanhol
+
+Use esta estrutura:
+
+<h1>Título em inglês antes da barra</h1>
+<h2>Título em espanhol depois da barra</h2>
+<p>Descrição da aula em texto normal, preservando negritos importantes quando eles estiverem claros no PDF.</p>
+
+<p><strong>🎯 Al final de esta clase, podrás:</strong></p>
+
+<p>1) Primeiro objetivo.</p>
+<p>2) Segundo objetivo.</p>
+<p>3) Terceiro objetivo.</p>
+<p>4) Quarto objetivo, se existir.</p>
+
+Se houver link de material de apoio no PDF, incluir ao final em uma linha separada, com respiro antes e em negrito:
+
+<p><strong><a href="LINK_DO_MATERIAL">Haz clic aquí para acceder al Material de Apoyo de la Unidad.</a></strong></p>
+
+Regras importantes para a estrutura:
+
+- Não usar o lesson_name do CSV dentro do html_description quando houver título bilíngue no PDF.
+- O lesson_name do CSV deve ser usado apenas para fazer a correspondência com “Aula X: lesson_name” no PDF.
+- O h1 deve ser o título em inglês antes da barra.
+- O h2 deve ser o título em espanhol depois da barra.
+- Não inserir <p><br></p> entre h1 e h2.
+- Não inserir quebra extra entre h2 e o primeiro parágrafo; deixar apenas o espaçamento natural do editor.
+- Não usar lista ordenada <ol> ou <ul>, porque o editor do CMS desconfigura listas.
+- Manter os objetivos como parágrafos normais.
+- Preservar negritos importantes do PDF usando <strong>.
+- Preservar links do PDF usando <a href="..."> quando o link estiver disponível.
+
+Padronizações desejadas:
+
+- Usar o lesson_name do CSV como H1, não necessariamente o título bruto do PDF.
+- Remover “Descrição breve:” quando aparecer.
+- Remover emojis como 📌 e 🎯 quando aparecerem.
+- Transformar bullets em objetivos numerados com 1), 2), 3).
+- Manter os objetivos como parágrafos normais.
+- Não inventar descrições.
+- Não completar conteúdo ausente.
+- Não traduzir nem reescrever profundamente o conteúdo do PDF.
+- Apenas limpar, estruturar e padronizar.
+
+Entrega:
+
+Ao final, gere para download:
+1. Um arquivo XLSX com apenas a aba Validação.
+2. Se possível, também um CSV da aba Validação.
+
+Também traga um resumo no chat com:
+- total de aulas no CSV;
+- total OK;
+- total para ajuste manual;
+- principais tipos de inconsistência encontrados.
